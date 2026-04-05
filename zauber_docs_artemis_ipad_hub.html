@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#07111c" />
+  <title>Zauber Docs — Artemis iPad Hub</title>
+  <style>
+    :root {
+      --bg: #050910;
+      --bg2: #0a1220;
+      --panel: rgba(10,18,31,.88);
+      --panel2: rgba(14,24,40,.92);
+      --line: rgba(255,255,255,.09);
+      --text: #f6f8fc;
+      --muted: #a5afbd;
+      --gold: #e2c078;
+      --gold2: #be9142;
+      --accent: #8fc0ff;
+      --ok: #94dfb2;
+      --danger: #ff9f9f;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(0,0,0,.32);
+      --pad: clamp(14px, 2vw, 22px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(143,192,255,.14), transparent 24%),
+        radial-gradient(circle at 86% 8%, rgba(226,192,120,.12), transparent 22%),
+        linear-gradient(180deg, #03060b 0%, #08101a 54%, #09131e 100%);
+      padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 84px);
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: .65;
+      background-image:
+        radial-gradient(1.8px 1.8px at 12% 16%, rgba(255,255,255,.8), transparent 58%),
+        radial-gradient(1.4px 1.4px at 24% 72%, rgba(255,255,255,.65), transparent 58%),
+        radial-gradient(1.8px 1.8px at 41% 25%, rgba(255,255,255,.7), transparent 58%),
+        radial-gradient(1.1px 1.1px at 57% 82%, rgba(255,255,255,.55), transparent 58%),
+        radial-gradient(1.5px 1.5px at 73% 14%, rgba(255,255,255,.68), transparent 58%),
+        radial-gradient(1.4px 1.4px at 86% 54%, rgba(255,255,255,.6), transparent 58%);
+    }
+    .app { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+    .hero {
+      position: sticky; top: calc(var(--safe-top) + 8px); z-index: 40;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(12,20,34,.93), rgba(10,16,28,.88));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      margin-bottom: 16px;
+    }
+    .heroTop { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 14px; align-items: center; min-width: 0; }
+    .logo {
+      width: 62px; height: 62px; border-radius: 18px; overflow: hidden;
+      flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; letter-spacing: .08em;
+      color: #1d1405; background: linear-gradient(135deg, var(--gold), #fff0c8 48%, var(--gold2));
+      box-shadow: 0 10px 26px rgba(190,145,66,.22);
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .logo.has-image { background: rgba(255,255,255,.06); color: transparent; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--gold); border: 1px solid rgba(226,192,120,.25); background: rgba(226,192,120,.08);
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: clamp(1.35rem, 2.8vw, 2.3rem); line-height: 1.06; }
+    .sub { color: var(--muted); margin-top: 8px; font-size: .97rem; line-height: 1.42; }
+    .heroActions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button, .btn, a.btn {
+      appearance: none; border: 1px solid var(--line); border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      color: var(--text); text-decoration: none; cursor: pointer;
+      min-height: 46px; padding: 11px 14px; font: inherit; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .gold { background: linear-gradient(180deg, rgba(226,192,120,.22), rgba(190,145,66,.14)); border-color: rgba(226,192,120,.30); color: #fff4d8; }
+    .ghost { background: rgba(255,255,255,.03); }
+    .tabs {
+      position: sticky; top: calc(var(--safe-top) + 134px); z-index: 35; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px;
+      padding: 8px; border-radius: 18px; border: 1px solid var(--line);
+      background: rgba(8,14,24,.84); backdrop-filter: blur(12px);
+    }
+    .tab {
+      min-height: 52px; border-radius: 14px; text-align: center; font-weight: 800; color: var(--muted);
+      background: transparent; border-color: transparent;
+    }
+    .tab.active { color: var(--text); background: linear-gradient(180deg, rgba(143,192,255,.18), rgba(255,255,255,.04)); border-color: rgba(143,192,255,.18); }
+    .pane { display: none; }
+    .pane.active { display: grid; gap: 14px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.02));
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .cardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .cardHead h2, .cardHead h3 { margin: 0; font-size: 1.05rem; }
+    .meta { color: var(--muted); font-size: .94rem; line-height: 1.45; }
+    .badge {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 10px; border-radius: 999px; font-size: .76rem; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; border: 1px solid rgba(148,223,178,.18); background: rgba(148,223,178,.08); color: var(--ok);
+    }
+    .frame { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #04070b; }
+    iframe { width: 100%; height: min(70vh, 760px); border: 0; background: #04070b; }
+    .fallbackRow, .grid2, .grid3, .row { display: grid; gap: 10px; }
+    .fallbackRow { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 10px; }
+    .grid2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .source {
+      border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: rgba(255,255,255,.025);
+    }
+    .source strong { display: block; margin-bottom: 6px; }
+    .source p { margin: 0 0 12px; color: var(--muted); line-height: 1.42; }
+    .noteBox, textarea {
+      width: 100%; min-height: 170px; resize: vertical; border-radius: 16px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.03); color: var(--text); font: inherit; padding: 14px;
+    }
+    .checklist { display: grid; gap: 10px; }
+    .check {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+    }
+    .check input { width: 22px; height: 22px; margin-top: 1px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .stat { padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+    .stat small { display: block; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+    .stat strong { font-size: 1rem; }
+    .footerBar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      padding: 10px var(--pad) calc(var(--safe-bottom) + 10px);
+      background: linear-gradient(180deg, rgba(5,9,16,.18), rgba(5,9,16,.92) 28%);
+      backdrop-filter: blur(14px);
+    }
+    .footerInner {
+      max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px;
+    }
+    .mini { font-size: .83rem; color: var(--muted); }
+    .installHint { margin-top: 12px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .logoTools { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    @media (max-width: 900px) {
+      .hero { position: relative; top: auto; }
+      .tabs { top: 10px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid2, .grid3, .stats, .fallbackRow, .footerInner { grid-template-columns: 1fr; }
+      .heroTop { align-items: flex-start; }
+      iframe { height: 56vh; }
+    }
+    @media (max-width: 560px) {
+      .brand { align-items: flex-start; }
+      .logo { width: 56px; height: 56px; border-radius: 16px; }
+      .tab { font-size: .92rem; }
+      button, .btn, a.btn { width: 100%; }
+      .heroActions, .logoTools { display: grid; grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="heroTop">
+        <div class="brand">
+          <div class="logo" id="brandLogo"><span id="logoText">ZD</span><img id="logoImage" alt="Zauber Docs Logo"></div>
+          <div>
+            <div class="eyebrow">Zauber Docs • iPad Mission Desk</div>
+            <h1>Artemis Live Hub</h1>
+            <div class="sub">Optimiert für iPad: große Touch-Flächen, Tabs statt Chaos, lokale Notizen und schnelle Direktlinks zu den verifizierten Artemis-Quellen.</div>
+            <div class="logoTools">
+              <button id="uploadLogoBtn">Logo laden</button>
+              <button id="removeLogoBtn" class="ghost">Logo entfernen</button>
+              <input id="logoInput" class="hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="heroActions">
+        <button class="gold" id="openCore">Kernquellen öffnen</button>
+        <button id="saveNotesTop">Notizen speichern</button>
+        <button id="resetChecks">Checkliste reset</button>
+      </div>
+      <div class="installHint">iPad-Tipp: In Safari öffnen und dann <strong>Teilen → Zum Home-Bildschirm</strong>. Dann fühlt es sich fast wie eine App an.</div>
+    </header>
+
+    <nav class="tabs" aria-label="Dashboard Tabs">
+      <button class="tab active" data-tab="live">Live</button>
+      <button class="tab" data-tab="sources">Quellen</button>
+      <button class="tab" data-tab="notes">Notizen</button>
+      <button class="tab" data-tab="setup">Setup</button>
+    </nav>
+
+    <main>
+      <section class="pane active" id="pane-live">
+        <div class="stats">
+          <div class="stat"><small>Schnellste offizielle Quelle</small><strong>@NASAArtemis</strong></div>
+          <div class="stat"><small>Tracking</small><strong>AROW Mission View</strong></div>
+          <div class="stat"><small>Use Case</small><strong>iPad / Safari / Split View</strong></div>
+        </div>
+
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>NASA Live</h2>
+              <div class="meta">Hauptfenster für laufende Coverage. Wenn die Einbettung nicht sauber lädt, nutze einfach die Direktbuttons darunter.</div>
+            </div>
+            <div class="badge">Live</div>
+          </div>
+          <div class="frame"><iframe src="https://www.nasa.gov/live/" loading="lazy" title="NASA Live"></iframe></div>
+          <div class="fallbackRow">
+            <a class="btn gold" href="https://www.nasa.gov/live/" target="_blank" rel="noopener">NASA Live öffnen</a>
+            <a class="btn" href="https://plus.nasa.gov/" target="_blank" rel="noopener">NASA+ öffnen</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Mission Tracking</h2>
+              <div class="meta">AROW zeigt dir die Position von Orion und die Missionsphase. Ideal daneben im Split View.</div>
+            </div>
+            <div class="badge">Tracking</div>
+          </div>
+          <div class="frame"><iframe src="https://www.nasa.gov/missions/artemis/artemis-2/track-nasas-artemis-ii-mission-in-real-time/" loading="lazy" title="Artemis Tracking"></iframe></div>
+          <div class="fallbackRow">
+            <a class="btn gold" href="https://www.nasa.gov/missions/artemis/artemis-2/track-nasas-artemis-ii-mission-in-real-time/" target="_blank" rel="noopener">AROW öffnen</a>
+            <a class="btn" href="https://www.nasa.gov/mission/artemis-ii/" target="_blank" rel="noopener">Mission öffnen</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="pane" id="pane-sources">
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Verifizierte Schnellquellen</h2>
+              <div class="meta">Nur die wichtigsten, damit du auf dem iPad schnell und sauber navigieren kannst.</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="source"><strong>NASA Artemis auf X</strong><p>Meist die schnellste offizielle Artemis-Quelle.</p><a class="btn gold" href="https://x.com/NASAArtemis" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>NASA auf X</strong><p>Große Highlights und übergreifende Mission-Posts.</p><a class="btn" href="https://x.com/NASA" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>NASA Instagram</strong><p>Stärkere Bildposts und Reels.</p><a class="btn" href="https://www.instagram.com/nasa/" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>Artemis II Multimedia</strong><p>Offizielle Bilder, Videos und kuratierte Inhalte.</p><a class="btn" href="https://www.nasa.gov/artemis-ii-multimedia/" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>Journey to the Moon</strong><p>NASA-Galerie mit neuen Bild-Highlights.</p><a class="btn" href="https://www.nasa.gov/gallery/journey-to-the-moon/" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>NASA+</strong><p>Streaming und Event-Coverage.</p><a class="btn" href="https://plus.nasa.gov/" target="_blank" rel="noopener">Öffnen</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Crew & Zusatzquellen</h2>
+              <div class="meta">Für persönliche Eindrücke und schnelle Checks, ohne dich in Fake-Accounts zu verlieren.</div>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="source"><strong>Reid Wiseman</strong><p>Commander und gute Zusatzquelle für Crew-Einblicke.</p><a class="btn" href="https://x.com/astro_reid" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>Victor Glover</strong><p>Verifizierter Crew-Account auf Instagram.</p><a class="btn" href="https://www.instagram.com/astro_victor/" target="_blank" rel="noopener">Öffnen</a></div>
+            <div class="source"><strong>NASA Mission</strong><p>Mission Page mit offiziellen Status- und Hintergrundinfos.</p><a class="btn" href="https://www.nasa.gov/mission/artemis-ii/" target="_blank" rel="noopener">Öffnen</a></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="pane" id="pane-notes">
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Mission Notes</h2>
+              <div class="meta">Bleibt lokal auf dem iPad im Browser gespeichert.</div>
+            </div>
+          </div>
+          <textarea id="notes" placeholder="z. B. 06.04.2026, neues Earthrise-Bild gesehen. Vergleich mit Apollo 8 vorbereiten."></textarea>
+          <div class="heroActions">
+            <button class="gold" id="saveNotes">Notizen speichern</button>
+            <button id="clearNotes">Notizen löschen</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Redaktions-Checkliste</h2>
+              <div class="meta">Praktisch für Live-Momente, damit du nichts vergisst.</div>
+            </div>
+          </div>
+          <div class="checklist">
+            <label class="check"><input type="checkbox" data-check="1"><span><strong>NASA Live offen</strong><br><span class="mini">Stream läuft oder ist bereit.</span></span></label>
+            <label class="check"><input type="checkbox" data-check="2"><span><strong>AROW offen</strong><br><span class="mini">Tracking-Fenster ist bereit.</span></span></label>
+            <label class="check"><input type="checkbox" data-check="3"><span><strong>@NASAArtemis geprüft</strong><br><span class="mini">Schnellste offizielle Posts im Blick.</span></span></label>
+            <label class="check"><input type="checkbox" data-check="4"><span><strong>Bildquellen offen</strong><br><span class="mini">Mission Gallery oder Multimedia bereit.</span></span></label>
+            <label class="check"><input type="checkbox" data-check="5"><span><strong>Eigene Notizen gespeichert</strong><br><span class="mini">Wichtige Beobachtungen gesichert.</span></span></label>
+          </div>
+        </article>
+      </section>
+
+      <section class="pane" id="pane-setup">
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>So nutzt du es auf dem iPad</h2>
+              <div class="meta">Für die beste Erfahrung in Safari und Split View.</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="source"><strong>1. In Safari öffnen</strong><p>Dann funktionieren Home-Bildschirm und lokales Speichern am saubersten.</p></div>
+            <div class="source"><strong>2. Zum Home-Bildschirm</strong><p>Teilen → Zum Home-Bildschirm. Danach wirkt das Tool fast wie eine App.</p></div>
+            <div class="source"><strong>3. Split View nutzen</strong><p>Links dieses Dashboard, rechts X oder Instagram.</p></div>
+            <div class="source"><strong>4. Bei blockierten Frames</strong><p>Einfach die Direktbuttons verwenden. Einige Seiten erlauben keine saubere Einbettung.</p></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Schnellstart</h2>
+              <div class="meta">Drei Schritte, dann bist du live dabei.</div>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="source"><strong>Live</strong><p>NASA Live starten und Ton prüfen.</p></div>
+            <div class="source"><strong>Tracking</strong><p>AROW daneben öffnen und Missionsphase beobachten.</p></div>
+            <div class="source"><strong>Social</strong><p>@NASAArtemis und NASA Instagram parallel offen halten.</p></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="footerBar">
+    <div class="footerInner">
+      <a class="btn gold" href="https://www.nasa.gov/live/" target="_blank" rel="noopener">NASA Live</a>
+      <a class="btn" href="https://www.nasa.gov/missions/artemis/artemis-2/track-nasas-artemis-ii-mission-in-real-time/" target="_blank" rel="noopener">AROW</a>
+      <button class="btn" id="jumpTop">Nach oben</button>
+    </div>
+  </div>
+
+  <script>
+    const storagePrefix = 'zd_artemis_ipad_';
+    const tabs = [...document.querySelectorAll('.tab')];
+    const panes = {
+      live: document.getElementById('pane-live'),
+      sources: document.getElementById('pane-sources'),
+      notes: document.getElementById('pane-notes'),
+      setup: document.getElementById('pane-setup')
+    };
+
+    function activateTab(name) {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      Object.entries(panes).forEach(([key, pane]) => pane.classList.toggle('active', key === name));
+      localStorage.setItem(storagePrefix + 'tab', name);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.tab)));
+    activateTab(localStorage.getItem(storagePrefix + 'tab') || 'live');
+
+    const notes = document.getElementById('notes');
+    const saveButtons = [document.getElementById('saveNotes'), document.getElementById('saveNotesTop')];
+    const clearNotes = document.getElementById('clearNotes');
+    const resetChecks = document.getElementById('resetChecks');
+    const checks = [...document.querySelectorAll('[data-check]')];
+    const openCore = document.getElementById('openCore');
+    const jumpTop = document.getElementById('jumpTop');
+
+    function saveNotes() {
+      localStorage.setItem(storagePrefix + 'notes', notes.value || '');
+      saveButtons.forEach(btn => {
+        const original = btn.textContent;
+        btn.textContent = 'Gespeichert';
+        setTimeout(() => btn.textContent = original, 1100);
+      });
+    }
+    function loadNotes() {
+      notes.value = localStorage.getItem(storagePrefix + 'notes') || '';
+    }
+    function saveChecks() {
+      const data = {};
+      checks.forEach(ch => data[ch.dataset.check] = ch.checked);
+      localStorage.setItem(storagePrefix + 'checks', JSON.stringify(data));
+    }
+    function loadChecks() {
+      try {
+        const data = JSON.parse(localStorage.getItem(storagePrefix + 'checks') || '{}');
+        checks.forEach(ch => ch.checked = !!data[ch.dataset.check]);
+      } catch (e) {}
+    }
+
+    saveButtons.forEach(btn => btn.addEventListener('click', saveNotes));
+    clearNotes.addEventListener('click', () => {
+      notes.value = '';
+      localStorage.removeItem(storagePrefix + 'notes');
+    });
+    resetChecks.addEventListener('click', () => {
+      checks.forEach(ch => ch.checked = false);
+      localStorage.removeItem(storagePrefix + 'checks');
+    });
+    checks.forEach(ch => ch.addEventListener('change', saveChecks));
+    openCore.addEventListener('click', () => {
+      [
+        'https://www.nasa.gov/live/',
+        'https://www.nasa.gov/missions/artemis/artemis-2/track-nasas-artemis-ii-mission-in-real-time/',
+        'https://x.com/NASAArtemis',
+        'https://www.nasa.gov/artemis-ii-multimedia/'
+      ].forEach((url, i) => setTimeout(() => window.open(url, '_blank', 'noopener'), i * 120));
+    });
+    jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    const logoWrap = document.getElementById('brandLogo');
+    const logoText = document.getElementById('logoText');
+    const logoImage = document.getElementById('logoImage');
+    const logoInput = document.getElementById('logoInput');
+    const uploadLogoBtn = document.getElementById('uploadLogoBtn');
+    const removeLogoBtn = document.getElementById('removeLogoBtn');
+
+    function applyLogo(dataUrl) {
+      if (!dataUrl) {
+        logoImage.removeAttribute('src');
+        logoImage.style.display = 'none';
+        logoText.style.display = 'inline';
+        logoWrap.classList.remove('has-image');
+        return;
+      }
+      logoImage.src = dataUrl;
+      logoImage.style.display = 'block';
+      logoText.style.display = 'none';
+      logoWrap.classList.add('has-image');
+    }
+    function loadLogo() {
+      applyLogo(localStorage.getItem(storagePrefix + 'logo'));
+    }
+
+    uploadLogoBtn.addEventListener('click', () => logoInput.click());
+    logoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(storagePrefix + 'logo', reader.result);
+        applyLogo(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    removeLogoBtn.addEventListener('click', () => {
+      localStorage.removeItem(storagePrefix + 'logo');
+      applyLogo(null);
+    });
+
+    loadNotes();
+    loadChecks();
+    loadLogo();
+  </script>
+</body>
+</html>
